@@ -54,7 +54,14 @@ fn main() -> ExitCode {
                 }
             }
         }
-        "touch" => println!("create file function"),
+        "touch" => {
+            println!("touch function:");
+            if let Err(e) = File::create_new(agrs[1]) {
+                eprintln!("{e}");
+                return ExitCode::FAILURE;
+            };
+            return ExitCode::SUCCESS;
+        }
         "mkdir" => println!("create folder function"),
         "rm" => println!("remove function"),
         "cp" => println!("copy function"),
