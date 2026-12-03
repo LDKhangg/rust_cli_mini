@@ -60,11 +60,28 @@ fn main() -> ExitCode {
                 eprintln!("{e}");
                 return ExitCode::FAILURE;
             };
-            return ExitCode::SUCCESS;
         }
-        "mkdir" => println!("create folder function"),
-        "rm" => println!("remove function"),
-        "cp" => println!("copy function"),
+        "mkdir" => {
+            println!("make folder function:");
+            if let Err(e) = fs::create_dir(agrs[1]) {
+                eprintln!("{e}");
+                return ExitCode::FAILURE;
+            }
+        }
+        "rm" => {
+            println!("remove function:");
+            if let Err(e) = fs::remove_file(agrs[1]) {
+                eprintln!("{e}");
+                return ExitCode::FAILURE;
+            }
+        }
+        "cp" => {
+            println!("copy function:");
+            if let Err(e) = fs::copy(agrs[1], agrs[2]) {
+                eprintln!("{e}");
+                return ExitCode::FAILURE;
+            }
+        }
         other => eprintln!("không biết lệnh: {other}"),
     }
     ExitCode::SUCCESS
