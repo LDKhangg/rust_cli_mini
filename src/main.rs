@@ -2,6 +2,7 @@ use std::{
     env::{self},
     fs::{self, File},
     io::{self, BufReader, Read, Write},
+    iter,
     process::ExitCode,
 };
 
@@ -30,6 +31,7 @@ fn main() -> ExitCode {
         match agrs.as_slice() {
             [] => continue,
             ["exit"] => break,
+            ["exit", ..] => eprintln!("exit: không nhận argument"),
             ["cat"] => {
                 let file = match File::open(agrs[1]) {
                     Ok(f) => f,
@@ -46,6 +48,12 @@ fn main() -> ExitCode {
                 }
                 println!("{contents}")
             }
+            ["pwd"] => {
+                println!("{curr_div}")
+            }
+            // ["cd"] => {todo},
+            // ["cd", _path] => { /* todo */ },
+            // ["cd", ..] => eprintln!("cd: quá nhiều argument"),
             ["ls"] => {
                 let entries = match fs::read_dir(".") {
                     Ok(rd) => rd,
@@ -65,6 +73,26 @@ fn main() -> ExitCode {
                     }
                 }
             }
+            ["ls", path] => {
+                let entries = match fs::read_dir(path) {
+                    Ok(entries) => entries,
+                    Err(e) => {
+                        eprintln!("{e}");
+                        continue;
+                    }
+                };
+                let mut iter = entries.peekable();
+                while let Some(entry) = iter.next() {
+                    let is_last = iter.peek().is_none();
+                    let entry = entry.unwrap();
+                    if is_last {
+                        println!("{}", entry.file_name().display());
+                    } else {
+                        print!("{}\t", entry.file_name().display());
+                    }
+                }
+            }
+            ["ls", ..] => eprintln!("cách dùng: ls [thư mục]"),
             ["touch"] => {
                 if let Err(e) = File::create_new(agrs[1]) {
                     eprintln!("{} {e}", agrs[1]);
